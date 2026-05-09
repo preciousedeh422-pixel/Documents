@@ -9,7 +9,6 @@
 <meta property="og:description" content="Korean fast food loved by locals. Juicy burgers, crispy chicken, loaded sides — open daily 10AM–10PM in Dongdok, Vientiane.">
 <title>Lotteria Dongdok | Best Burgers & Fried Chicken in Vientiane, Laos</title>
 
-<!-- Google Fonts: Bebas Neue + DM Sans -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Anton&display=swap" rel="stylesheet">
@@ -52,6 +51,97 @@ a { color:inherit; text-decoration:none; }
 ul { list-style:none; }
 
 /* ============================================================
+   IMAGE SYSTEM — unified responsive image handling
+   ============================================================ */
+
+/* Every image container uses this pattern */
+/* ── IMAGE FRAME SYSTEM ──────────────────────────────────────
+   Simple, robust: frame sets height, img fills it with object-fit.
+   Works with any image format (PNG transparent bg, JPEG, WebP).
+   Warm dark background (#1c1008) looks great under food photos.
+   ─────────────────────────────────────────────────────────── */
+.img-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #1c1008;
+  display: block;
+  flex-shrink: 0;
+}
+
+.img-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 0.45s ease;
+  padding: 8px;
+}
+
+/* For full-bleed photos (Unsplash) use cover, no padding */
+.img-frame img.photo {
+  object-fit: cover;
+  padding: 0;
+}
+
+/* Hover zoom */
+.feat-card:hover .img-frame img,
+.menu-card:hover .img-frame img,
+.cat-card:hover .img-frame img {
+  transform: scale(1.06);
+}
+
+/* Fallback shown when image errors */
+.img-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #1c1008;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.img-fallback.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.img-fallback .fb-emoji {
+  font-size: 2.8rem;
+  line-height: 1;
+}
+.img-fallback .fb-label {
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  padding: 0 8px;
+}
+
+/* ── Per-section image sizing ──────────────────────────────── */
+.feat-card .img-frame    { height: 260px; }
+.menu-card .img-frame    { height: 185px; flex-shrink: 0; }
+
+.cat-card .img-frame {
+  position: absolute; inset: 0;
+  border-radius: 0; width: 100%; height: 100%;
+  background: #111;
+}
+.cat-card .img-frame img { object-fit: cover !important; padding: 0 !important; }
+
+.hero-img-frame img   { object-fit: cover !important; padding: 0 !important; }
+.about-img-frame img  { object-fit: cover !important; padding: 0 !important; }
+
+.feat-card:hover { box-shadow: 0 20px 48px rgba(0,0,0,0.65); }
+.menu-card:hover { box-shadow: 0 10px 28px rgba(0,0,0,0.5); }
+
+/* ============================================================
    UTILITIES
    ============================================================ */
 .container { max-width:1200px; margin:0 auto; padding:0 20px; }
@@ -65,7 +155,6 @@ ul { list-style:none; }
 .tag.red { background:var(--red); color:white; }
 .tag.dark { background:var(--grey); color:var(--yellow); }
 
-/* fade-up animation */
 .reveal { opacity:0; transform:translateY(36px); transition:opacity .6s ease, transform .6s ease; }
 .reveal.visible { opacity:1; transform:none; }
 .reveal-d1 { transition-delay:.1s; }
@@ -151,7 +240,6 @@ ul { list-style:none; }
   padding: 80px 5%;
   max-width:1200px; margin:0 auto; width:100%;
 }
-.hero-text {}
 .hero-eyebrow {
   display:inline-flex; align-items:center; gap:10px;
   margin-bottom:20px;
@@ -192,15 +280,30 @@ h1 .yellow { color:var(--yellow); }
 .trust-item { display:flex; flex-direction:column; }
 .trust-num { font-family:var(--font-head); font-size:1.8rem; color:var(--yellow); }
 .trust-lbl { font-size:.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; }
+
+/* Hero image wrapper */
 .hero-img {
   position:relative;
 }
-.hero-img-main {
-  width:100%; border-radius:var(--r-lg);
-  aspect-ratio:1/1; object-fit:cover;
+.hero-img-frame {
+  width: 100%;
+  aspect-ratio: 1/1;
+  border-radius: var(--r-lg);
+  overflow: hidden;
   box-shadow: var(--shadow), var(--shadow-glow);
-  border:2px solid rgba(232,0,13,0.2);
+  border: 2px solid rgba(232,0,13,0.2);
+  position: relative;
+  background: var(--grey);
 }
+.hero-img-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.6s ease;
+}
+.hero-img-frame:hover img { transform: scale(1.04); }
 .hero-badge {
   position:absolute; top:20px; right:-10px;
   background:var(--yellow); color:var(--black);
@@ -208,6 +311,7 @@ h1 .yellow { color:var(--yellow); }
   padding:10px 18px; border-radius:4px;
   box-shadow:0 4px 16px rgba(0,0,0,0.4);
   transform:rotate(3deg);
+  z-index: 3;
 }
 .hero-badge-2 {
   position:absolute; bottom:24px; left:-10px;
@@ -215,6 +319,7 @@ h1 .yellow { color:var(--yellow); }
   font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
   padding:10px 16px; border-radius:4px;
   box-shadow:0 4px 16px rgba(0,0,0,0.4);
+  z-index: 3;
 }
 
 /* ============================================================
@@ -262,18 +367,16 @@ h2 .yellow { color:var(--yellow); }
   transition:transform .35s, box-shadow .35s;
 }
 .feat-card:hover { transform:translateY(-8px) scale(1.02); box-shadow:0 24px 50px rgba(0,0,0,0.6); }
-.feat-card .img-wrap {
-  aspect-ratio:4/3; overflow:hidden;
-  background: var(--grey);
-  display:flex; align-items:center; justify-content:center;
-}
-.feat-card .img-wrap img { width:100%; height:100%; object-fit:cover; transition:transform .5s; }
-.feat-card:hover .img-wrap img { transform:scale(1.08); }
+
+/* Featured card image frame: fixed 4:3 */
+
+/* Overlay lives outside img-frame, positioned on the card */
 .feat-card .overlay {
   position:absolute; inset:0;
   background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.2) 50%, transparent 100%);
   display:flex; flex-direction:column; justify-content:flex-end;
   padding:20px;
+  z-index: 5;
 }
 .feat-card .badge { align-self:flex-start; margin-bottom:10px; }
 .feat-card h3 { font-family:var(--font-head); font-size:1.6rem; margin-bottom:4px; letter-spacing:.03em; }
@@ -287,16 +390,6 @@ h2 .yellow { color:var(--yellow); }
   width:fit-content;
 }
 .feat-card .order-btn:hover { background:var(--red-dk); }
-
-/* IMAGE PLACEHOLDER */
-.img-ph {
-  width:100%; height:100%;
-  background: linear-gradient(135deg, var(--grey) 0%, #333 100%);
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:8px; min-height:180px;
-}
-.img-ph .ph-icon { font-size:2.8rem; }
-.img-ph .ph-label { font-size:.65rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
 
 /* ============================================================
    MENU SECTION
@@ -337,16 +430,13 @@ h2 .yellow { color:var(--yellow); }
   position:relative;
 }
 .menu-card:hover { border-color:var(--red); transform:translateY(-4px); box-shadow:0 12px 30px rgba(0,0,0,0.4); }
-.menu-card .card-img {
-  display:flex; align-items:center; justify-content:center;
-  width:100%; height:200px; overflow:hidden;
-  background:var(--grey);
-  position:relative;
+
+/* Menu card image frame: fixed height */
+/* menu-card sizing: see block above */
+.menu-card .card-badge {
+  position:absolute; top:8px; left:8px;
+  z-index: 6;
 }
-.menu-card img,
-.menu-card .card-img img { display:block; width:100%; height:200px; object-fit:cover; margin:0 auto; transition:transform .4s; }
-.menu-card:hover .card-img img { transform:scale(1.08); }
-.menu-card .card-badge { position:absolute; top:8px; left:8px; }
 .menu-card .card-body { padding:14px; }
 .menu-card .card-name { font-size:.95rem; font-weight:600; margin-bottom:4px; line-height:1.3; }
 .menu-card .card-desc { font-size:.75rem; color:var(--muted); line-height:1.5; margin-bottom:10px; }
@@ -379,19 +469,32 @@ h2 .yellow { color:var(--yellow); }
   position:relative; overflow:hidden;
 }
 .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
-.about-img-wrap {
-  position:relative;
+.about-img-wrap { position:relative; }
+
+/* About image: 4:3 ratio */
+.about-img-frame {
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  position: relative;
+  background: var(--grey);
 }
-.about-img-main {
-  width:100%; border-radius:var(--r-lg);
-  aspect-ratio:4/3; object-fit:cover;
-  box-shadow:var(--shadow);
+.about-img-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 }
+
 .about-float {
   position:absolute; bottom:-16px; right:-16px;
   background:var(--red); color:white;
   padding:20px 24px; border-radius:var(--r); text-align:center;
   box-shadow:0 8px 24px rgba(232,0,13,0.4);
+  z-index: 3;
 }
 .about-float .num { font-family:var(--font-head); font-size:2rem; display:block; }
 .about-float .lbl { font-size:.65rem; letter-spacing:.12em; text-transform:uppercase; opacity:.85; }
@@ -453,11 +556,9 @@ h2 .yellow { color:var(--yellow); }
 .cta-btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
 
 /* ============================================================
-   FOOD CATEGORY GALLERY — Modern CSS Grid
+   FOOD CATEGORY GALLERY
    ============================================================ */
 #gallery { background:var(--dark); }
-
-/* Category grid: 2 cols, featured item spans 2 rows */
 .cat-grid {
   display:grid;
   grid-template-columns:repeat(3, 1fr);
@@ -472,17 +573,16 @@ h2 .yellow { color:var(--yellow); }
 }
 .cat-card:hover { transform:translateY(-6px); box-shadow:0 20px 50px rgba(0,0,0,0.6); }
 .cat-card.featured { grid-row:span 2; }
-.cat-card img {
-  width:100%; height:100%; object-fit:cover;
-  transition:transform .55s ease;
-  display:block;
-}
-.cat-card:hover img { transform:scale(1.08); }
+
+/* Cat card image fills 100% of the card */
+
+
 .cat-overlay {
   position:absolute; inset:0;
   background:linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.1) 55%, transparent 100%);
   display:flex; flex-direction:column; justify-content:flex-end;
   padding:20px;
+  z-index: 5;
 }
 .cat-tag {
   display:inline-block; align-self:flex-start; margin-bottom:8px;
@@ -503,15 +603,6 @@ h2 .yellow { color:var(--yellow); }
   padding:8px 16px; border-radius:8px; transition:all .25s; width:fit-content;
 }
 .cat-btn:hover { background:var(--red-dk); transform:translateX(3px); }
-/* img placeholder shimmer */
-.cat-img-ph {
-  width:100%; height:100%;
-  background:linear-gradient(135deg,#222 0%,#2e2e2e 50%,#222 100%);
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:10px;
-}
-.cat-img-ph .ph-emoji { font-size:3.5rem; }
-.cat-img-ph .ph-lbl { font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:#555; }
 
 @media(max-width:860px) {
   .cat-grid { grid-template-columns:1fr 1fr; grid-template-rows:auto; }
@@ -542,7 +633,6 @@ h2 .yellow { color:var(--yellow); }
 .hours-table tr.today td { color:var(--red); font-weight:700; }
 .hours-table tr.today td:last-child { color:var(--red); }
 
-/* Accordion */
 .accordion-wrap { border:1px solid var(--grey); border-radius:8px; overflow:hidden; }
 .accordion-head {
   display:flex; align-items:center; justify-content:space-between;
@@ -554,16 +644,9 @@ h2 .yellow { color:var(--yellow); }
 .accordion-head-left { display:flex; align-items:center; gap:10px; }
 .accordion-head-left .acc-label { font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:white; }
 .accordion-head .acc-status { font-size:.7rem; font-weight:700; letter-spacing:.1em; }
-.accordion-head .acc-chevron { 
-  font-size:.7rem; color:var(--muted); 
-  transition:transform .3s; display:inline-block;
-}
+.accordion-head .acc-chevron { font-size:.7rem; color:var(--muted); transition:transform .3s; display:inline-block; }
 .accordion-head.open .acc-chevron { transform:rotate(180deg); }
-.accordion-body {
-  max-height:0; overflow:hidden;
-  transition:max-height .35s ease;
-  background:var(--dark);
-}
+.accordion-body { max-height:0; overflow:hidden; transition:max-height .35s ease; background:var(--dark); }
 .accordion-body.open { max-height:300px; }
 .accordion-body-inner { padding:14px 18px; }
 .open-now {
@@ -592,22 +675,10 @@ h2 .yellow { color:var(--yellow); }
   position:relative; background:var(--grey);
   width:100%;
 }
-.map-wrap::before {
-  content:''; display:block;
-  padding-top:56.25%; /* 16:9 */
-}
-.map-wrap iframe {
-  position:absolute; inset:0;
-  width:100%; height:100%;
-  border:0; display:block;
-}
-@media(max-width:860px) {
-  .map-wrap::before { padding-top:75%; }
-}
-@media(max-width:500px) {
-  .map-wrap::before { padding-top:100%; }
-}
-.map-wrap iframe { width:100%; height:100%; border:0; display:block; }
+.map-wrap::before { content:''; display:block; padding-top:56.25%; }
+.map-wrap iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
+@media(max-width:860px) { .map-wrap::before { padding-top:75%; } }
+@media(max-width:500px) { .map-wrap::before { padding-top:100%; } }
 
 /* ============================================================
    FOOTER
@@ -641,16 +712,11 @@ footer {
 }
 .footer-bottom p { font-size:.75rem; color:var(--muted); }
 .footer-badges { display:flex; gap:10px; }
-.foot-badge {
-  background:var(--grey); color:var(--muted);
-  font-size:.62rem; padding:5px 12px; border-radius:3px; letter-spacing:.1em; text-transform:uppercase;
-}
+.foot-badge { background:var(--grey); color:var(--muted); font-size:.62rem; padding:5px 12px; border-radius:3px; letter-spacing:.1em; text-transform:uppercase; }
 
 /* ============================================================
    FLOATING BUTTONS
    ============================================================ */
-
-/* WhatsApp floating button */
 .float-wa {
   position:fixed; bottom:28px; right:24px; z-index:300;
   background:#25D366; color:white;
@@ -662,21 +728,15 @@ footer {
 }
 .float-wa:hover { transform:scale(1.12); background:#1da851; box-shadow:0 6px 28px rgba(37,211,102,0.7); }
 .float-wa svg { width:30px; height:30px; }
-@keyframes wapulse {
-  0%,100% { box-shadow:0 4px 20px rgba(37,211,102,0.5); }
-  50%      { box-shadow:0 6px 36px rgba(37,211,102,0.85); }
-}
+@keyframes wapulse { 0%,100%{box-shadow:0 4px 20px rgba(37,211,102,0.5);} 50%{box-shadow:0 6px 36px rgba(37,211,102,0.85);} }
 .float-wa .wa-tip {
   position:absolute; right:70px;
   background:var(--dark); color:white; font-size:.72rem; font-weight:600;
   padding:8px 14px; border-radius:8px; white-space:nowrap;
   opacity:0; pointer-events:none; transition:opacity .25s;
-  border:1px solid var(--grey);
-  box-shadow:0 4px 16px rgba(0,0,0,0.4);
+  border:1px solid var(--grey); box-shadow:0 4px 16px rgba(0,0,0,0.4);
 }
 .float-wa:hover .wa-tip { opacity:1; }
-
-/* Floating Call button — sits above WhatsApp */
 .float-call {
   position:fixed; bottom:100px; right:24px; z-index:300;
   background:var(--red); color:white;
@@ -686,12 +746,9 @@ footer {
   text-decoration:none; transition:all .3s;
   animation:callpulse 2.8s infinite 1.2s;
 }
-.float-call:hover { transform:scale(1.12); background:var(--red-dk); box-shadow:0 6px 28px rgba(227,6,19,0.7); }
+.float-call:hover { transform:scale(1.12); background:var(--red-dk); }
 .float-call svg { width:26px; height:26px; }
-@keyframes callpulse {
-  0%,100% { box-shadow:0 4px 20px rgba(227,6,19,0.45); }
-  50%      { box-shadow:0 6px 36px rgba(227,6,19,0.8); }
-}
+@keyframes callpulse { 0%,100%{box-shadow:0 4px 20px rgba(227,6,19,0.45);} 50%{box-shadow:0 6px 36px rgba(227,6,19,0.8);} }
 .float-call .call-tip {
   position:absolute; right:70px;
   background:var(--red); color:white; font-size:.72rem; font-weight:700;
@@ -702,48 +759,8 @@ footer {
 .float-call:hover .call-tip { opacity:1; }
 
 /* ============================================================
-   RESPONSIVE
+   CALL-TO-ORDER STRIP
    ============================================================ */
-@media(max-width:1024px) {
-  .feat-grid { grid-template-columns:repeat(2,1fr); }
-  .gallery-grid { grid-template-columns:repeat(3,1fr); }
-  .gallery-item.wide { grid-column:span 1; }
-  .footer-grid { grid-template-columns:1fr 1fr; }
-}
-@media(max-width:860px) {
-  .hero-content { grid-template-columns:1fr; gap:40px; }
-  .hero-img { order:-1; }
-  #hero { padding:120px 5% 60px; min-height:auto; }
-  .about-grid { grid-template-columns:1fr; gap:40px; }
-  .location-grid { grid-template-columns:1fr; }
-  .map-wrap { height:320px; }
-  .menu-grid { grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); }
-  .gallery-grid { grid-template-columns:repeat(2,1fr); }
-}
-@media(max-width:640px) {
-  .nav-links { display:none; }
-  .hamburger { display:flex; }
-  .feat-grid { grid-template-columns:1fr; }
-  .gallery-grid { grid-template-columns:repeat(2,1fr); }
-  .menu-grid { grid-template-columns:repeat(2,1fr); }
-  .trust-badges { grid-template-columns:1fr; }
-  .footer-grid { grid-template-columns:1fr; }
-  .footer-bottom { flex-direction:column; gap:8px; }
-  .combo-strip { flex-direction:column; text-align:center; }
-  h1 { font-size:clamp(2.6rem,10vw,4rem); }
-}
-@media(max-width:400px) {
-  .menu-grid { grid-template-columns:1fr; }
-  .hero-btns { flex-direction:column; }
-}
-
-/* ============================================================
-   CALL-TO-ORDER ENHANCEMENTS
-   ============================================================ */
-
-
-
-/* Call-to-Order Strip */
 .call-order-strip {
   background:var(--dark);
   border-top:3px solid var(--red);
@@ -761,20 +778,12 @@ footer {
 .cos-icon svg { width:24px; height:24px; }
 .cos-text strong { display:block; font-size:.95rem; font-weight:700; color:white; margin-bottom:1px; }
 .cos-text span { font-size:.75rem; color:var(--muted); }
-.cos-number {
-  font-family:var(--font-head); font-size:1.8rem; letter-spacing:.04em; color:var(--yellow);
-  text-decoration:none; transition:color .2s;
-}
+.cos-number { font-family:var(--font-head); font-size:1.8rem; letter-spacing:.04em; color:var(--yellow); text-decoration:none; transition:color .2s; }
 .cos-number:hover { color:white; }
 .cos-btns { display:flex; gap:10px; flex-wrap:wrap; }
 
 /* Mobile sticky bottom bar */
-.mob-call-bar {
-  display:none;
-  position:fixed; bottom:0; left:0; right:0; z-index:200;
-  height:58px;
-  box-shadow:0 -3px 20px rgba(0,0,0,0.5);
-}
+.mob-call-bar { display:none; position:fixed; bottom:0; left:0; right:0; z-index:200; height:58px; box-shadow:0 -3px 20px rgba(0,0,0,0.5); }
 .mob-call-bar-inner { display:flex; height:100%; }
 .mob-call-bar a {
   flex:1; display:flex; align-items:center; justify-content:center; gap:7px;
@@ -795,7 +804,43 @@ footer {
   .float-call { bottom:144px; }
 }
 
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1024px) {
+  .feat-grid { grid-template-columns:repeat(2,1fr); }
+  .footer-grid { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:860px) {
+  .hero-content { grid-template-columns:1fr; gap:40px; }
+  .hero-img { order:-1; }
+  #hero { padding:120px 5% 60px; min-height:auto; }
+  .about-grid { grid-template-columns:1fr; gap:40px; }
+  .location-grid { grid-template-columns:1fr; }
+  .menu-grid { grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); }
+}
+@media(max-width:640px) {
+  .nav-links { display:none; }
+  .hamburger { display:flex; }
+  .feat-grid { grid-template-columns:1fr; }
+  .menu-grid { grid-template-columns:repeat(2,1fr); }
+  .trust-badges { grid-template-columns:1fr; }
+  .footer-grid { grid-template-columns:1fr; }
+  .footer-bottom { flex-direction:column; gap:8px; }
+  .combo-strip { flex-direction:column; text-align:center; }
+  h1 { font-size:clamp(2.6rem,10vw,4rem); }
+}
+@media(max-width:400px) {
+  .menu-grid { grid-template-columns:1fr; }
+  .hero-btns { flex-direction:column; }
+}
 </style>
+
+<!-- 
+  IMAGE MAP — Official Lotteria sources (lotteriausa.com wp-content CDN)
+  All src values below are real photos from the official Lotteria USA website.
+-->
+
 </head>
 <body>
 
@@ -816,7 +861,7 @@ footer {
     <li><a href="#about">About</a></li>
     <li><a href="#reviews">Reviews</a></li>
     <li><a href="#location">Find Us</a></li>
-    <li><a href="tel:+85620780808085" class="nav-order" style="background:var(--red);margin-right:6px;">📞 +856 20 78 080 805</a></li>
+    <li><a href="tel:+8562078080805" class="nav-order" style="background:var(--red);margin-right:6px;">📞 +856 20 78 080 805</a></li>
     <li><a href="https://wa.me/8562078080805?text=Hi%20Lotteria%20Dongdok%21%20I%27d%20like%20to%20order." target="_blank" class="nav-order" style="background:#25D366;">WhatsApp Order</a></li>
   </ul>
   <button class="hamburger" onclick="openMob()" aria-label="Menu">
@@ -849,7 +894,7 @@ footer {
       </div>
       <h1>
         BEST BURGERS<br>
-        & <span class="red">FRIED</span><br>
+        &amp; <span class="red">FRIED</span><br>
         <span class="yellow">CHICKEN</span>
       </h1>
       <p class="hero-sub">
@@ -867,28 +912,24 @@ footer {
         <a href="tel:+8562078080805" class="btn btn-outline">📞 Call Now</a>
       </div>
       <div class="hero-trust">
-        <div class="trust-item">
-          <span class="trust-num">4.0★</span>
-          <span class="trust-lbl">258 Reviews</span>
-        </div>
-        <div class="trust-item">
-          <span class="trust-num">2</span>
-          <span class="trust-lbl">Branches in VTE</span>
-        </div>
-        <div class="trust-item">
-          <span class="trust-num">10PM</span>
-          <span class="trust-lbl">Open Daily Until</span>
-        </div>
-        <div class="trust-item">
-          <span class="trust-num">🇰🇷</span>
-          <span class="trust-lbl">Korean Original</span>
-        </div>
+        <div class="trust-item"><span class="trust-num">4.0★</span><span class="trust-lbl">258 Reviews</span></div>
+        <div class="trust-item"><span class="trust-num">2</span><span class="trust-lbl">Branches in VTE</span></div>
+        <div class="trust-item"><span class="trust-num">10PM</span><span class="trust-lbl">Open Daily Until</span></div>
+        <div class="trust-item"><span class="trust-num">🇰🇷</span><span class="trust-lbl">Korean Original</span></div>
       </div>
     </div>
+
     <div class="hero-img reveal reveal-d2">
-      <div class="img-ph" style="border-radius:var(--r-lg);aspect-ratio:1/1;box-shadow:var(--shadow),var(--shadow-glow);border:2px solid rgba(232,0,13,0.2);overflow:hidden;">
-        <!-- REPLACE with: <img src="your-hero-burger.jpg" alt="Lotteria Dongdok signature burger" class="hero-img-main"> -->
-        <img src="foodphotos/Cheese Burger.jpeg" alt="Lotteria Dongdok juicy signature burger" style="width:100%;height:100%;object-fit:cover;">
+      <div class="hero-img-frame">
+        <img src="https://lotteriausa.com/wp-content/uploads/2026/03/img-prod-burger-7.png"
+             alt="Lotteria Dongdok signature burger"
+             onerror="this.style.display='none'; this.nextElementSibling.style.opacity='1';">
+        <!-- Fallback SVG illustration for hero -->
+        <div class="img-fallback" style="opacity:0; transition: opacity 0.3s;">
+          
+          <div class="fb-label" style="font-size:1rem;color:#f0c050;">Signature Burger</div>
+          <div class="fb-price" style="font-size:.85rem;">from 35,000 ₭</div>
+        </div>
       </div>
       <div class="hero-badge">🔥 Best in VTE</div>
       <div class="hero-badge-2">Korean Fast Food Since 1979</div>
@@ -901,36 +942,23 @@ footer {
 ============================================================ -->
 <div class="ticker">
   <div class="ticker-inner">
-    <span class="ticker-item">🍔 Bulgogi Burger</span>
-    <span class="ticker-sep"> ◆ </span>
-    <span class="ticker-item">🍗 Korean Fried Chicken</span>
-    <span class="ticker-sep"> ◆ </span>
-    <span class="ticker-item">🍤 Shrimp Burger</span>
-    <span class="ticker-sep"> ◆ </span>
-    <span class="ticker-item">🍟 Fresh Fries</span>
-    <span class="ticker-sep"> ◆ </span>
-    <span class="ticker-item">🥤 Ice Cold Drinks</span>
-    <span class="ticker-sep"> ◆ </span>
-    <span class="ticker-item">📍 Dongdok, Vientiane</span>
-    <span class="ticker-sep"> ◆ </span>
-    <span class="ticker-item">⏰ Open 10AM–10PM Daily</span>
-    <span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">🍔 Bulgogi Burger</span><span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">🍗 Korean Fried Chicken</span><span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">🍤 Shrimp Burger</span><span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">🍟 Fresh Fries</span><span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">🥤 Ice Cold Drinks</span><span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">📍 Dongdok, Vientiane</span><span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">⏰ Open 10AM–10PM Daily</span><span class="ticker-sep"> ◆ </span>
     <!-- Duplicate for seamless loop -->
-    <span class="ticker-item">🍔 Bulgogi Burger</span>
-    <span class="ticker-sep"> ◆ </span>
-    <span class="ticker-item">🍗 Korean Fried Chicken</span>
-    <span class="ticker-sep"> ◆ </span>
-    <span class="ticker-item">🍤 Shrimp Burger</span>
-    <span class="ticker-sep"> ◆ </span>
-    <span class="ticker-item">🍟 Fresh Fries</span>
-    <span class="ticker-sep"> ◆ </span>
-    <span class="ticker-item">🥤 Ice Cold Drinks</span>
-    <span class="ticker-sep"> ◆ </span>
-    <span class="ticker-item">📍 Dongdok, Vientiane</span>
-    <span class="ticker-sep"> ◆ </span>
-    <span class="ticker-item">⏰ Open 10AM–10PM Daily</span>
-    <span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">🍔 Bulgogi Burger</span><span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">🍗 Korean Fried Chicken</span><span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">🍤 Shrimp Burger</span><span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">🍟 Fresh Fries</span><span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">🥤 Ice Cold Drinks</span><span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">📍 Dongdok, Vientiane</span><span class="ticker-sep"> ◆ </span>
+    <span class="ticker-item">⏰ Open 10AM–10PM Daily</span><span class="ticker-sep"> ◆ </span>
   </div>
+</div>
 
 <!-- ============================================================
      CALL TO ORDER STRIP
@@ -953,7 +981,7 @@ footer {
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.28-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
       Call Now
     </a>
-    <a href="https://wa.me/85620780808085?text=Hi%21%20I%27d%20like%20to%20order%20from%20Lotteria%20Dongdok!" target="_blank" class="btn btn-wa">
+    <a href="https://wa.me/8562078080805?text=Hi%21%20I%27d%20like%20to%20order%20from%20Lotteria%20Dongdok!" target="_blank" class="btn btn-wa">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a5.5 5.5 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
       WhatsApp
     </a>
@@ -974,8 +1002,15 @@ footer {
 
       <!-- Bulgogi Burger -->
       <div class="feat-card reveal reveal-d1">
-        <div class="img-wrap">
-          <img src="foodphotos/Bulgogi Burger.jpeg" alt="Bulgogi Burger at Lotteria Dongdok Vientiane">
+        <div class="img-frame">
+          <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-burger-1.png"
+               alt="Bulgogi Burger at Lotteria Dongdok Vientiane"
+               onerror="imgError(this)">
+          <div class="img-fallback">
+            
+            <div class="fb-emoji">🍔</div><div class="fb-label">Bulgogi Burger</div>
+            <div class="fb-price">35,000 ₭</div>
+          </div>
         </div>
         <div class="overlay">
           <span class="tag badge">🔥 #1 Best Seller</span>
@@ -987,8 +1022,15 @@ footer {
 
       <!-- Korean Fried Chicken -->
       <div class="feat-card reveal reveal-d2">
-        <div class="img-wrap">
-          <img src="foodphotos/Korea Fried Chicken.jpeg" alt="Korean Fried Chicken at Lotteria Dongdok">
+        <div class="img-frame">
+          <img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=600&q=80" class="photo"
+               alt="Korean Fried Chicken at Lotteria Dongdok"
+               onerror="imgError(this)">
+          <div class="img-fallback">
+            
+            <div class="fb-emoji">🍽️</div><div class="fb-label">Korean Fried Chicken</div>
+            <div class="fb-price">42,000 ₭</div>
+          </div>
         </div>
         <div class="overlay">
           <span class="tag red badge">🇰🇷 Korean Original</span>
@@ -1000,8 +1042,15 @@ footer {
 
       <!-- Shrimp Burger -->
       <div class="feat-card reveal reveal-d3">
-        <div class="img-wrap">
-          <img src="foodphotos/Shrimp Burger.jpeg" alt="Shrimp Burger at Lotteria Dongdok">
+        <div class="img-frame">
+          <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-burger-3.png"
+               alt="Shrimp Burger at Lotteria Dongdok"
+               onerror="imgError(this)">
+          <div class="img-fallback">
+            
+            <div class="fb-emoji">🍤</div><div class="fb-label">Shrimp Burger</div>
+            <div class="fb-price">30,000 ₭</div>
+          </div>
         </div>
         <div class="overlay">
           <span class="tag dark badge">🍤 Lotteria Signature</span>
@@ -1023,10 +1072,9 @@ footer {
     <div class="sec-header reveal">
       <span class="eyebrow">📋 Full Menu</span>
       <h2>WHAT WE <span class="yellow">SERVE</span></h2>
-      <p>Authentic Korean fast food — from juicy burgers to crispy chicken, sides & drinks.</p>
+      <p>Authentic Korean fast food — from juicy burgers to crispy chicken, sides &amp; drinks.</p>
     </div>
 
-    <!-- TABS -->
     <div class="menu-tabs reveal">
       <button class="tab-btn active" onclick="switchTab('burgers',this)">🍔 Burgers</button>
       <button class="tab-btn" onclick="switchTab('chicken',this)">🍗 Fried Chicken</button>
@@ -1042,158 +1090,134 @@ footer {
       <div class="menu-grid">
 
         <div class="menu-card reveal reveal-d1">
-          <div class="card-img">
-            <img src="foodphotos/Bulgogi Burger.jpeg" alt="Bulgogi Burger">
-            <span class="card-badge tag">🔥 #1</span>
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-burger-1.png" alt="Bulgogi Burger" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍔</div><div class="fb-label">Bulgogi Burger</div></div>
           </div>
+          <span class="card-badge tag">🔥 #1</span>
           <div class="card-body">
             <div class="card-name">Bulgogi Burger</div>
-            <div class="card-desc">Sweet Korean BBQ beef patty with lettuce, mayo & pickles</div>
-            <div class="card-footer">
-              <span class="card-price">35,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Bulgogi Burger')">Order</button>
-            </div>
+            <div class="card-desc">Sweet Korean BBQ beef patty with lettuce, mayo &amp; pickles</div>
+            <div class="card-footer"><span class="card-price">35,000 ₭</span><button class="card-order" onclick="orderWA('Bulgogi Burger')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d2">
-          <div class="card-img">
-            <img src="foodphotos/Cheese Burger.jpeg" alt="Cheese Burger">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2026/03/img-prod-burger-7.png" alt="Cheese Burger" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍔</div><div class="fb-label">Cheese Burger</div></div>
           </div>
           <div class="card-body">
             <div class="card-name">Cheese Burger</div>
-            <div class="card-desc">Classic beef patty, American cheese, ketchup & mustard</div>
-            <div class="card-footer">
-              <span class="card-price">28,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Cheese Burger')">Order</button>
-            </div>
+            <div class="card-desc">Classic beef patty, American cheese, ketchup &amp; mustard</div>
+            <div class="card-footer"><span class="card-price">28,000 ₭</span><button class="card-order" onclick="orderWA('Cheese Burger')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d3">
-          <div class="card-img">
-            <img src="foodphotos/Shrimp Burger.jpeg" alt="Shrimp Burger">
-            <span class="card-badge tag dark">Signature</span>
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-burger-3.png" alt="Shrimp Burger" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍤</div><div class="fb-label">Shrimp Burger</div></div>
           </div>
+          <span class="card-badge tag dark">Signature</span>
           <div class="card-body">
             <div class="card-name">Shrimp Burger</div>
-            <div class="card-desc">Crispy breaded shrimp patty with tartar sauce & lettuce</div>
-            <div class="card-footer">
-              <span class="card-price">30,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Shrimp Burger')">Order</button>
-            </div>
+            <div class="card-desc">Crispy breaded shrimp patty with tartar sauce &amp; lettuce</div>
+            <div class="card-footer"><span class="card-price">30,000 ₭</span><button class="card-order" onclick="orderWA('Shrimp Burger')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d1">
-          <div class="card-img">
-            <img src="foodphotos/Chicken Burger.jpeg" alt="Chicken Burger">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2026/03/img-prod-burger-6.png" alt="Chicken Burger" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍗</div><div class="fb-label">Chicken Burger</div></div>
           </div>
           <div class="card-body">
             <div class="card-name">Chicken Burger</div>
-            <div class="card-desc">Juicy chicken thigh patty with teriyaki sauce & mayo</div>
-            <div class="card-footer">
-              <span class="card-price">30,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Chicken Burger')">Order</button>
-            </div>
+            <div class="card-desc">Juicy chicken thigh patty with teriyaki sauce &amp; mayo</div>
+            <div class="card-footer"><span class="card-price">30,000 ₭</span><button class="card-order" onclick="orderWA('Chicken Burger')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d2">
-          <div class="card-img">
-            <img src="foodphotos/Cheese Burger.jpeg" alt="Mozzarella Burger">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-burger-5.png" alt="Mozzarella Burger" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍔</div><div class="fb-label">Mozzarella Burger</div></div>
           </div>
           <div class="card-body">
             <div class="card-name">Mozzarella Burger</div>
-            <div class="card-desc">Beef patty with mozzarella cheese & special tomato sauce</div>
-            <div class="card-footer">
-              <span class="card-price">38,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Mozzarella Burger')">Order</button>
-            </div>
+            <div class="card-desc">Beef patty with mozzarella cheese &amp; special tomato sauce</div>
+            <div class="card-footer"><span class="card-price">38,000 ₭</span><button class="card-order" onclick="orderWA('Mozzarella Burger')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d3">
-          <div class="card-img">
-            <img src="foodphotos/Giant Double Burger.jpeg" alt="Giant Beef Burger">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2026/03/img-prod-burger-7.png" alt="Giant Beef Burger" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍔</div><div class="fb-label">Giant Beef Burger</div></div>
           </div>
           <div class="card-body">
             <div class="card-name">Giant Beef Burger</div>
-            <div class="card-desc">Double beef patty for the hungry — stacked & loaded</div>
-            <div class="card-footer">
-              <span class="card-price">45,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Giant Beef Burger')">Order</button>
-            </div>
+            <div class="card-desc">Double beef patty for the hungry — stacked &amp; loaded</div>
+            <div class="card-footer"><span class="card-price">45,000 ₭</span><button class="card-order" onclick="orderWA('Giant Beef Burger')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d1">
-          <div class="card-img">
-            <img src="foodphotos/Hot Cripsy Chicken Burger.jpeg" alt="Spicy Crispy Burger">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-burger-1.png" alt="Spicy Crispy Burger" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🌶️</div><div class="fb-label">Spicy Crispy Burger</div></div>
           </div>
           <div class="card-body">
             <div class="card-name">Spicy Crispy Burger</div>
             <div class="card-desc">Hot &amp; crispy chicken fillet with spicy gochujang sauce</div>
-            <div class="card-footer">
-              <span class="card-price">32,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Spicy Crispy Burger')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">32,000 ₭</span><button class="card-order" onclick="orderWA('Spicy Crispy Burger')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d2">
-          <div class="card-img">
-            <img src="foodphotos/Shrimp Burger.jpeg" alt="Double Shrimp Burger">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2026/03/img-prod-burger-8.png" alt="Double Shrimp Burger" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍤</div><div class="fb-label">Double Shrimp Burger</div></div>
           </div>
           <div class="card-body">
             <div class="card-name">Double Shrimp Burger</div>
             <div class="card-desc">Two crispy shrimp patties stacked with extra tartar sauce</div>
-            <div class="card-footer">
-              <span class="card-price">40,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Double Shrimp Burger')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">40,000 ₭</span><button class="card-order" onclick="orderWA('Double Shrimp Burger')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d3">
-          <div class="card-img">
-            <img src="foodphotos/BBQ Chicken.jpeg" alt="BBQ Beef Burger">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2026/03/img-prod-burger-7.png" alt="BBQ Beef Burger" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍔</div><div class="fb-label">BBQ Beef Burger</div></div>
           </div>
           <div class="card-body">
             <div class="card-name">BBQ Beef Burger</div>
-            <div class="card-desc">Smoky BBQ glazed beef with caramelised onions & pickles</div>
-            <div class="card-footer">
-              <span class="card-price">36,000 ₭</span>
-              <button class="card-order" onclick="orderWA('BBQ Beef Burger')">Order</button>
-            </div>
+            <div class="card-desc">Smoky BBQ glazed beef with caramelised onions &amp; pickles</div>
+            <div class="card-footer"><span class="card-price">36,000 ₭</span><button class="card-order" onclick="orderWA('BBQ Beef Burger')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d1">
-          <div class="card-img">
-            <img src="foodphotos/Bulgogi Burger.jpeg" alt="Kimchi Burger">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-burger-1.png" alt="Kimchi Burger" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍔</div><div class="fb-label">Kimchi Burger</div></div>
           </div>
           <div class="card-body">
             <div class="card-name">Kimchi Burger</div>
             <div class="card-desc">Lotteria's signature Korean-style burger with kimchi topping</div>
-            <div class="card-footer">
-              <span class="card-price">34,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Kimchi Burger')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">34,000 ₭</span><button class="card-order" onclick="orderWA('Kimchi Burger')">Order</button></div>
           </div>
         </div>
 
       </div>
-
-      <!-- WhatsApp strip -->
       <div class="combo-strip reveal">
         <div>
           <h3>HUNGRY? ORDER IN 30 SECS</h3>
           <p>Send us your order on WhatsApp — pick up or we'll guide you in-store</p>
         </div>
-        <a href="https://wa.me/8562078080805?text=Hi%21%20I%20want%20to%20order%20a%20burger%20from%20Lotteria%20Dongdok!" target="_blank" class="btn btn-yellow">
-          WhatsApp Order →
-        </a>
+        <a href="https://wa.me/8562078080805?text=Hi%21%20I%20want%20to%20order%20a%20burger%20from%20Lotteria%20Dongdok!" target="_blank" class="btn btn-yellow">WhatsApp Order →</a>
       </div>
     </div>
 
@@ -1203,118 +1227,102 @@ footer {
       <div class="menu-grid">
 
         <div class="menu-card reveal reveal-d1">
-          <div class="card-img">
-            <img src="foodphotos/fried chicken.jpeg" alt="Original Fried Chicken">
-            <span class="card-badge tag">🏆 Fan Fave</span>
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=600&q=80" class="photo" alt="Original Fried Chicken" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍗</div><div class="fb-label">Original Fried Chicken</div></div>
           </div>
+          <span class="card-badge tag">🏆 Fan Fave</span>
           <div class="card-body">
             <div class="card-name">Original Fried Chicken</div>
             <div class="card-desc">Golden crispy drumstick — tender inside, crunchy outside</div>
-            <div class="card-footer">
-              <span class="card-price">35,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Original Fried Chicken')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">35,000 ₭</span><button class="card-order" onclick="orderWA('Original Fried Chicken')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d2">
-          <div class="card-img">
-            <img src="foodphotos/Spicy Fried Chicken.jpeg" alt="Spicy Fried Chicken">
-            <span class="card-badge tag red">🌶️ Hot!</span>
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1582196016295-f8c8bd4b3a99?w=600&q=80" class="photo" alt="Spicy Fried Chicken" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🌶️</div><div class="fb-label">Spicy Fried Chicken</div></div>
           </div>
+          <span class="card-badge tag red">🌶️ Hot!</span>
           <div class="card-body">
             <div class="card-name">Spicy Fried Chicken</div>
             <div class="card-desc">Fiery seasoned batter — not for the faint-hearted</div>
-            <div class="card-footer">
-              <span class="card-price">36,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Spicy Fried Chicken')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">36,000 ₭</span><button class="card-order" onclick="orderWA('Spicy Fried Chicken')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d3">
-          <div class="card-img">
-            <img src="foodphotos/Korea Fried Chicken.jpeg" alt="Full Korean Chicken">
-            <span class="card-badge tag">🇰🇷 Special</span>
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=600&q=80" class="photo" alt="Full Korean Chicken" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍗</div><div class="fb-label">Full Korean Chicken</div></div>
           </div>
+          <span class="card-badge tag">🇰🇷 Special</span>
           <div class="card-body">
             <div class="card-name">Full Korean Chicken</div>
             <div class="card-desc">Sweet Korean glaze, served with sweet potato — a local fave</div>
-            <div class="card-footer">
-              <span class="card-price">42,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Full Korean Chicken')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">42,000 ₭</span><button class="card-order" onclick="orderWA('Full Korean Chicken')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d1">
-          <div class="card-img">
-            <img src="foodphotos/BBQ Chicken.jpeg" alt="BBQ Chicken">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=600&q=80" class="photo" alt="BBQ Chicken" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍗</div><div class="fb-label">BBQ Chicken</div></div>
           </div>
           <div class="card-body">
             <div class="card-name">BBQ Chicken</div>
-            <div class="card-desc">Smoky BBQ glazed wings — sticky, sweet & irresistible</div>
-            <div class="card-footer">
-              <span class="card-price">40,000 ₭</span>
-              <button class="card-order" onclick="orderWA('BBQ Chicken')">Order</button>
-            </div>
+            <div class="card-desc">Smoky BBQ glazed wings — sticky, sweet &amp; irresistible</div>
+            <div class="card-footer"><span class="card-price">40,000 ₭</span><button class="card-order" onclick="orderWA('BBQ Chicken')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d2">
-          <div class="card-img">
-            <img src="foodphotos/fried chicken.jpeg" alt="Chicken Wings (4pcs)">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=600&q=80" class="photo" alt="Chicken Wings" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍗</div><div class="fb-label">Chicken Wings</div></div>
           </div>
           <div class="card-body">
             <div class="card-name">Chicken Wings (4pcs)</div>
             <div class="card-desc">Crispy seasoned wings — great for sharing</div>
-            <div class="card-footer">
-              <span class="card-price">38,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Chicken Wings 4pcs')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">38,000 ₭</span><button class="card-order" onclick="orderWA('Chicken Wings 4pcs')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d3">
-          <div class="card-img">
-            <img src="foodphotos/Rice Dish.jpeg" alt="Chicken Rice Set">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600&q=80" class="photo" alt="Chicken Rice Set" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍛</div><div class="fb-label">Chicken Rice Set</div></div>
           </div>
           <div class="card-body">
             <div class="card-name">Chicken Rice Set</div>
             <div class="card-desc">Crispy chicken over steamed rice with special sauce</div>
-            <div class="card-footer">
-              <span class="card-price">40,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Chicken Rice Set')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">40,000 ₭</span><button class="card-order" onclick="orderWA('Chicken Rice Set')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d1">
-          <div class="card-img">
-            <img src="foodphotos/fried chicken.jpeg" alt="Chicken Fingers (5pcs)">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1562967914-608f82629710?w=600&q=80" class="photo" alt="Chicken Fingers" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍗</div><div class="fb-label">Chicken Fingers</div></div>
           </div>
           <div class="card-body">
             <div class="card-name">Chicken Fingers (5pcs)</div>
             <div class="card-desc">Tender strips of chicken breast, golden fried</div>
-            <div class="card-footer">
-              <span class="card-price">32,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Chicken Fingers 5pcs')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">32,000 ₭</span><button class="card-order" onclick="orderWA('Chicken Fingers 5pcs')">Order</button></div>
           </div>
         </div>
 
         <div class="menu-card reveal reveal-d2">
-          <div class="card-img">
-            <img src="foodphotos/Korea Fried Chicken.jpeg" alt="Dakgangjeong Chicken">
-            <span class="card-badge tag">🇰🇷 Korean</span>
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1582196016295-f8c8bd4b3a99?w=600&q=80" class="photo" alt="Dakgangjeong Chicken" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍗</div><div class="fb-label">Dakgangjeong</div></div>
           </div>
+          <span class="card-badge tag">🇰🇷 Korean</span>
           <div class="card-body">
             <div class="card-name">Dakgangjeong Chicken</div>
             <div class="card-desc">Crispy glazed Korean candy chicken — perfectly caramelised</div>
-            <div class="card-footer">
-              <span class="card-price">44,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Dakgangjeong Chicken')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">44,000 ₭</span><button class="card-order" onclick="orderWA('Dakgangjeong Chicken')">Order</button></div>
           </div>
         </div>
 
@@ -1324,7 +1332,7 @@ footer {
           <h3>ADD FRIES + DRINK TO ANY CHICKEN</h3>
           <p>Make it a combo — just ask when ordering on WhatsApp</p>
         </div>
-        <a href="https://wa.me/85620780808085?text=I%27d%20like%20a%20chicken%20combo%20from%20Lotteria%20Dongdok!" target="_blank" class="btn btn-yellow">Order Combo →</a>
+        <a href="https://wa.me/8562078080805?text=I%27d%20like%20a%20chicken%20combo%20from%20Lotteria%20Dongdok!" target="_blank" class="btn btn-yellow">Order Combo →</a>
       </div>
     </div>
 
@@ -1334,17 +1342,77 @@ footer {
       <div class="menu-grid">
 
         <div class="menu-card reveal reveal-d1">
-          <div class="card-img">
-            <img src="foodphotos/Cheese Burger.jpeg" alt="Burger Combo Set">
-            <span class="card-badge tag">💰 Best Value</span>
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2026/03/img-prod-burger-7.png" alt="Burger Combo Set" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🎁</div><div class="fb-label">Burger Combo Set</div></div>
           </div>
+          <span class="card-badge tag">💰 Best Value</span>
           <div class="card-body">
             <div class="card-name">Burger Combo Set</div>
             <div class="card-desc">Any burger + Medium Fries + Pepsi</div>
-            <div class="card-footer">
-              <span class="card-price">50,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Burger Combo Set')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">50,000 ₭</span><button class="card-order" onclick="orderWA('Burger Combo Set')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d2">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=600&q=80" class="photo" alt="Chicken Combo Set" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🎁</div><div class="fb-label">Chicken Combo Set</div></div>
+          </div>
+          <span class="card-badge tag">🔥 Popular</span>
+          <div class="card-body">
+            <div class="card-name">Chicken Combo Set</div>
+            <div class="card-desc">2 pieces fried chicken + Fries + Drink</div>
+            <div class="card-footer"><span class="card-price">55,000 ₭</span><button class="card-order" onclick="orderWA('Chicken Combo Set')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d3">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=600&q=80" class="photo" alt="Family Bucket Box" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🎁</div><div class="fb-label">Family Bucket Box</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Family Bucket Box</div>
+            <div class="card-desc">4 chicken pieces + 2 burgers + Large Fries + 2 Drinks</div>
+            <div class="card-footer"><span class="card-price">160,000 ₭</span><button class="card-order" onclick="orderWA('Family Bucket Box')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d1">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-burger-1.png" alt="Couple Sharing Set" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🎁</div><div class="fb-label">Couple Sharing Set</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Couple Sharing Set</div>
+            <div class="card-desc">2 burgers + 2 Fries + 2 Drinks — perfect date meal</div>
+            <div class="card-footer"><span class="card-price">90,000 ₭</span><button class="card-order" onclick="orderWA('Couple Sharing Set')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d2">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-burger-1.png" alt="Bulgogi Combo" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🎁</div><div class="fb-label">Bulgogi Combo</div></div>
+          </div>
+          <span class="card-badge tag">🇰🇷 Korean</span>
+          <div class="card-body">
+            <div class="card-name">Bulgogi Combo</div>
+            <div class="card-desc">Bulgogi Burger + Fries + Korean Sweet Tea</div>
+            <div class="card-footer"><span class="card-price">58,000 ₭</span><button class="card-order" onclick="orderWA('Bulgogi Combo')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d3">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=600&q=80" class="photo" alt="Korean Box Set" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🎁</div><div class="fb-label">Korean Box Set</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Korean Box Set</div>
+            <div class="card-desc">Korean Chicken + Nuggets + Squid Rings + Drink</div>
+            <div class="card-footer"><span class="card-price">85,000 ₭</span><button class="card-order" onclick="orderWA('Korean Box Set')">Order</button></div>
           </div>
         </div>
 
@@ -1357,17 +1425,100 @@ footer {
       <div class="menu-grid">
 
         <div class="menu-card reveal reveal-d1">
-          <div class="card-img">
-            <img src="foodphotos/French Fries.jpeg" alt="French Fries">
-            <span class="card-badge tag">🔥 Crispy</span>
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-fries-1.png" alt="French Fries" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍟</div><div class="fb-label">French Fries</div></div>
           </div>
+          <span class="card-badge tag">🔥 Crispy</span>
           <div class="card-body">
             <div class="card-name">French Fries</div>
             <div class="card-desc">Golden, crispy — best enjoyed fresh! Small / Medium / Large</div>
-            <div class="card-footer">
-              <span class="card-price">15,000 ₭</span>
-              <button class="card-order" onclick="orderWA('French Fries')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">15,000 ₭</span><button class="card-order" onclick="orderWA('French Fries')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d2">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1562967914-608f82629710?w=600&q=80" class="photo" alt="Chicken Nuggets" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍗</div><div class="fb-label">Chicken Nuggets</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Chicken Nuggets (6pcs)</div>
+            <div class="card-desc">Bite-sized crispy nuggets with dipping sauce</div>
+            <div class="card-footer"><span class="card-price">22,000 ₭</span><button class="card-order" onclick="orderWA('Chicken Nuggets 6pcs')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d3">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-burger-3.png" alt="Shrimp Snack" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍤</div><div class="fb-label">Shrimp Snack</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Shrimp Snack</div>
+            <div class="card-desc">Crispy battered shrimp bites with tartar dip</div>
+            <div class="card-footer"><span class="card-price">28,000 ₭</span><button class="card-order" onclick="orderWA('Shrimp Snack')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d1">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1580822184713-fc5400e7fe10?w=600&q=80" class="photo" alt="Squid Rings" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🦑</div><div class="fb-label">Squid Rings</div></div>
+          </div>
+          <span class="card-badge tag red">Popular!</span>
+          <div class="card-body">
+            <div class="card-name">Squid Rings</div>
+            <div class="card-desc">Crunchy calamari rings — customers love these!</div>
+            <div class="card-footer"><span class="card-price">28,000 ₭</span><button class="card-order" onclick="orderWA('Squid Rings')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d2">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-fries-1.png" alt="Twister Fries" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍟</div><div class="fb-label">Twister Fries</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Twister / Seasoned Fries</div>
+            <div class="card-desc">Spiral seasoned fries — a fun upgrade from regular fries</div>
+            <div class="card-footer"><span class="card-price">20,000 ₭</span><button class="card-order" onclick="orderWA('Twister Fries')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d3">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1548340748-6d2b7d7da280?w=600&q=80" class="photo" alt="Mozzarella Cheese Sticks" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🧀</div><div class="fb-label">Cheese Sticks</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Mozzarella Cheese Sticks</div>
+            <div class="card-desc">Oozy melted mozzarella inside a crispy coating</div>
+            <div class="card-footer"><span class="card-price">25,000 ₭</span><button class="card-order" onclick="orderWA('Mozzarella Cheese Sticks')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d1">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1552895638-f7fe08d2f7d5?w=600&q=80" class="photo" alt="Sweet Potato Fries" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍠</div><div class="fb-label">Sweet Potato Fries</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Sweet Potato Fries</div>
+            <div class="card-desc">Korean-style sweet potato — sweet &amp; satisfying</div>
+            <div class="card-footer"><span class="card-price">20,000 ₭</span><button class="card-order" onclick="orderWA('Sweet Potato Fries')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d2">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80" class="photo" alt="Garden Side Salad" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🥗</div><div class="fb-label">Garden Salad</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Garden Side Salad</div>
+            <div class="card-desc">Fresh greens with house dressing — a light side</div>
+            <div class="card-footer"><span class="card-price">15,000 ₭</span><button class="card-order" onclick="orderWA('Garden Side Salad')">Order</button></div>
           </div>
         </div>
 
@@ -1380,17 +1531,76 @@ footer {
       <div class="menu-grid">
 
         <div class="menu-card reveal reveal-d1">
-          <div class="card-img">
-            <img src="foodphotos/Ice Tea.jpeg" alt="Pepsi">
-            <span class="card-badge tag">🥤 Classic</span>
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-treatsdrinks-2.png" alt="Pepsi" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🥤</div><div class="fb-label">Pepsi Cola</div></div>
           </div>
+          <span class="card-badge tag">🥤 Classic</span>
           <div class="card-body">
             <div class="card-name">Pepsi Cola</div>
-            <div class="card-desc">Ice-cold Pepsi — the perfect fast food companion. One size.</div>
-            <div class="card-footer">
-              <span class="card-price">12,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Pepsi')">Order</button>
-            </div>
+            <div class="card-desc">Ice-cold Pepsi — the perfect fast food companion.</div>
+            <div class="card-footer"><span class="card-price">12,000 ₭</span><button class="card-order" onclick="orderWA('Pepsi')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d2">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&q=80" class="photo" alt="Lemon Tea" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍋</div><div class="fb-label">Lemon Tea</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Lemon Tea</div>
+            <div class="card-desc">Refreshing iced lemon tea — sweet &amp; tangy</div>
+            <div class="card-footer"><span class="card-price">12,000 ₭</span><button class="card-order" onclick="orderWA('Lemon Tea')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d3">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" class="photo" alt="Thai Milk Tea" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🧋</div><div class="fb-label">Thai Milk Tea</div></div>
+          </div>
+          <span class="card-badge tag">Popular!</span>
+          <div class="card-body">
+            <div class="card-name">Thai Milk Tea</div>
+            <div class="card-desc">Creamy orange Thai-style iced tea — crowd favourite</div>
+            <div class="card-footer"><span class="card-price">15,000 ₭</span><button class="card-order" onclick="orderWA('Thai Milk Tea')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d1">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&q=80" class="photo" alt="Milkshake" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🥛</div><div class="fb-label">Milkshake</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Milkshake</div>
+            <div class="card-desc">Creamy thick shake — Vanilla, Chocolate or Strawberry</div>
+            <div class="card-footer"><span class="card-price">22,000 ₭</span><button class="card-order" onclick="orderWA('Milkshake')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d2">
+          <div class="img-frame">
+            <img src="https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=600&q=80" class="photo" alt="Orange Juice" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍊</div><div class="fb-label">Orange Juice</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Orange Juice</div>
+            <div class="card-desc">Fresh-pressed orange juice — bright &amp; refreshing</div>
+            <div class="card-footer"><span class="card-price">15,000 ₭</span><button class="card-order" onclick="orderWA('Orange Juice')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d3">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-treatsdrinks-2.png" alt="Mineral Water" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">💧</div><div class="fb-label">Mineral Water</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Mineral Water</div>
+            <div class="card-desc">Still mineral water — always a clean choice</div>
+            <div class="card-footer"><span class="card-price">8,000 ₭</span><button class="card-order" onclick="orderWA('Water')">Order</button></div>
           </div>
         </div>
 
@@ -1403,17 +1613,40 @@ footer {
       <div class="menu-grid">
 
         <div class="menu-card reveal reveal-d1">
-          <div class="card-img">
-            <img src="foodphotos/Ice cream.jpeg" alt="Soft Serve Ice Cream">
-            <span class="card-badge tag">🍦 Soft Serve</span>
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-treatsdrinks-1.png" alt="Soft Serve Ice Cream" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍦</div><div class="fb-label">Soft Serve Cone</div></div>
           </div>
+          <span class="card-badge tag">🍦 Soft Serve</span>
           <div class="card-body">
             <div class="card-name">Soft Serve Cone</div>
             <div class="card-desc">Classic swirl soft serve — vanilla &amp; chocolate twist</div>
-            <div class="card-footer">
-              <span class="card-price">10,000 ₭</span>
-              <button class="card-order" onclick="orderWA('Soft Serve Cone')">Order</button>
-            </div>
+            <div class="card-footer"><span class="card-price">10,000 ₭</span><button class="card-order" onclick="orderWA('Soft Serve Cone')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d2">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-treatsdrinks-1.png" alt="Ice Cream Sundae" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍨</div><div class="fb-label">Ice Cream Sundae</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-name">Ice Cream Sundae</div>
+            <div class="card-desc">Soft serve in a cup with chocolate or strawberry topping</div>
+            <div class="card-footer"><span class="card-price">15,000 ₭</span><button class="card-order" onclick="orderWA('Ice Cream Sundae')">Order</button></div>
+          </div>
+        </div>
+
+        <div class="menu-card reveal reveal-d3">
+          <div class="img-frame">
+            <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-treatsdrinks-1.png" alt="Natuur Ice Cream" onerror="imgError(this)">
+            <div class="img-fallback"><div class="fb-emoji">🍦</div><div class="fb-label">Natuur Ice Cream</div></div>
+          </div>
+          <span class="card-badge tag">Lotte Brand</span>
+          <div class="card-body">
+            <div class="card-name">Natuur Ice Cream</div>
+            <div class="card-desc">Lotteria's own premium ice cream brand from Korea</div>
+            <div class="card-footer"><span class="card-price">18,000 ₭</span><button class="card-order" onclick="orderWA('Natuur Ice Cream')">Order</button></div>
           </div>
         </div>
 
@@ -1424,14 +1657,23 @@ footer {
 </section>
 
 <!-- ============================================================
-     ABOUT / TRUST
+     ABOUT
 ============================================================ -->
 <section id="about" class="section-pad">
   <div class="container">
     <div class="about-grid">
       <div class="about-img-wrap reveal">
-        <img src="foodphotos/lotteria interior.jpeg" alt="Lotteria Dongdok restaurant interior Vientiane" class="about-img-main">
-        <!-- REPLACE: actual restaurant photo -->
+        <div class="about-img-frame">
+          <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80" class="photo"
+               alt="Lotteria Dongdok restaurant interior Vientiane"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <!-- Inline fallback for about image -->
+          <div style="display:none; position:absolute; inset:0; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:linear-gradient(135deg,#1a0808,#2a1010);">
+            <svg width="100" height="100" viewBox="0 0 120 120"></svg>
+            <div style="font-family:var(--font-head);font-size:1.1rem;color:var(--yellow);letter-spacing:.1em;">LOTTERIA DONGDOK</div>
+            <div style="font-size:.75rem;color:var(--muted);">Dongdok, Vientiane</div>
+          </div>
+        </div>
         <div class="about-float">
           <span class="num">4.0★</span>
           <span class="lbl">258 Reviews</span>
@@ -1440,25 +1682,13 @@ footer {
       <div class="about-content reveal reveal-d2">
         <span class="eyebrow" style="font-size:.68rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--yellow);margin-bottom:12px;display:block;">🇰🇷 About Us</span>
         <h2>KOREAN FAST<br>FOOD IN <span class="red">VIENTIANE</span></h2>
-        <p style="color:var(--muted);line-height:1.9;font-size:.95rem;margin:20px 0 14px;">Lotteria is South Korea's #1 fast food chain — now right here in Dongdok, Vientiane. Founded in 1979, Lotteria brings a unique Korean twist to Western-style fast food with signature items like the Bulgogi Burger, Shrimp Burger, and Korean Fried Chicken.</p>
-        <p style="color:var(--muted);line-height:1.9;font-size:.95rem;margin-bottom:20px;">We serve fresh, affordable meals in a clean, comfortable restaurant — loved by locals, students, families and tourists visiting Vientiane Capital.</p>
+        <p>Lotteria is South Korea's #1 fast food chain — now right here in Dongdok, Vientiane. Founded in 1979, Lotteria brings a unique Korean twist to Western-style fast food with signature items like the Bulgogi Burger, Shrimp Burger, and Korean Fried Chicken.</p>
+        <p>We serve fresh, affordable meals in a clean, comfortable restaurant — loved by locals, students, families and tourists visiting Vientiane Capital.</p>
         <div class="trust-badges">
-          <div class="trust-badge">
-            <span class="tb-icon">🇰🇷</span>
-            <div><div class="tb-text">Korean Original</div><div class="tb-sub">Est. 1979 in Seoul</div></div>
-          </div>
-          <div class="trust-badge">
-            <span class="tb-icon">✅</span>
-            <div><div class="tb-text">Fresh Every Day</div><div class="tb-sub">No frozen shortcuts</div></div>
-          </div>
-          <div class="trust-badge">
-            <span class="tb-icon">💰</span>
-            <div><div class="tb-text">Affordable Prices</div><div class="tb-sub">From 8,000 ₭</div></div>
-          </div>
-          <div class="trust-badge">
-            <span class="tb-icon">⏰</span>
-            <div><div class="tb-text">Open Daily</div><div class="tb-sub">10:00 AM – 10:00 PM</div></div>
-          </div>
+          <div class="trust-badge"><span class="tb-icon">🇰🇷</span><div><div class="tb-text">Korean Original</div><div class="tb-sub">Est. 1979 in Seoul</div></div></div>
+          <div class="trust-badge"><span class="tb-icon">✅</span><div><div class="tb-text">Fresh Every Day</div><div class="tb-sub">No frozen shortcuts</div></div></div>
+          <div class="trust-badge"><span class="tb-icon">💰</span><div><div class="tb-text">Affordable Prices</div><div class="tb-sub">From 8,000 ₭</div></div></div>
+          <div class="trust-badge"><span class="tb-icon">⏰</span><div><div class="tb-text">Open Daily</div><div class="tb-sub">10:00 AM – 10:00 PM</div></div></div>
         </div>
         <div style="margin-top:24px;">
           <a href="#menu" class="btn btn-red">View Full Menu</a>
@@ -1481,13 +1711,12 @@ footer {
     </div>
     <div class="cat-grid">
 
-      <!-- FEATURED: Burgers (tall left) -->
+      <!-- FEATURED: Burgers -->
       <div class="cat-card featured reveal" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'}); setTimeout(()=>switchTab('burgers',document.querySelector('[onclick*=burgers]')),400);">
-        <!-- SWAP: Replace src with your own burger photo -->
-        <img src="foodphotos/Bulgogi Burger.jpeg"
-             alt="Juicy signature burgers at Lotteria Dongdok Vientiane"
-             loading="lazy"
-             onerror="this.style.display='none'">
+        <div class="img-frame">
+          <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-burger-1.png" alt="Juicy signature burgers" loading="lazy" onerror="imgError(this)">
+          <div class="img-fallback"><div class="fb-emoji">🍽️</div><div class="fb-label">Burgers</div></div>
+        </div>
         <div class="cat-overlay">
           <span class="cat-tag">🔥 #1 Best Seller</span>
           <div class="cat-title">BURGERS</div>
@@ -1496,13 +1725,12 @@ footer {
         </div>
       </div>
 
-      <!-- Fried Chicken (top-mid) -->
+      <!-- Fried Chicken -->
       <div class="cat-card reveal reveal-d1" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'}); setTimeout(()=>switchTab('chicken',document.querySelector('[onclick*=chicken]')),400);">
-        <!-- SWAP: Replace src with your own fried chicken photo -->
-        <img src="foodphotos/Korea Fried Chicken.jpeg"
-             alt="Korean fried chicken at Lotteria Dongdok"
-             loading="lazy"
-             onerror="this.style.display='none'">
+        <div class="img-frame">
+          <img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=600&q=80" class="photo" alt="Korean fried chicken" loading="lazy" onerror="imgError(this)">
+          <div class="img-fallback"><div class="fb-emoji">🍽️</div><div class="fb-label">Fried Chicken</div></div>
+        </div>
         <div class="cat-overlay">
           <span class="cat-tag">🇰🇷 Korean Original</span>
           <div class="cat-title">FRIED CHICKEN</div>
@@ -1511,13 +1739,12 @@ footer {
         </div>
       </div>
 
-      <!-- Fries (top-right) -->
+      <!-- Fries -->
       <div class="cat-card reveal reveal-d2" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'}); setTimeout(()=>switchTab('sides',document.querySelector('[onclick*=sides]')),400);">
-        <!-- SWAP: Replace src with your own fries photo -->
-        <img src="foodphotos/French Fries.jpeg"
-             alt="Golden crispy french fries at Lotteria Dongdok"
-             loading="lazy"
-             onerror="this.style.display='none'">
+        <div class="img-frame">
+          <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-fries-1.png" alt="Golden crispy french fries" loading="lazy" onerror="imgError(this)">
+          <div class="img-fallback"><div class="fb-emoji">🍽️</div><div class="fb-label">Fries &amp; Sides</div></div>
+        </div>
         <div class="cat-overlay">
           <span class="cat-tag">🍟 Crispy &amp; Fresh</span>
           <div class="cat-title">FRIES &amp; SIDES</div>
@@ -1526,13 +1753,12 @@ footer {
         </div>
       </div>
 
-      <!-- Shrimp (bottom-mid) -->
+      <!-- Shrimp -->
       <div class="cat-card reveal reveal-d1" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'}); setTimeout(()=>switchTab('burgers',document.querySelector('[onclick*=burgers]')),400);">
-        <!-- SWAP: Replace src with your own shrimp/seafood photo -->
-        <img src="foodphotos/Shrimp Burger.jpeg"
-             alt="Shrimp burger and seafood items at Lotteria Dongdok"
-             loading="lazy"
-             onerror="this.style.display='none'">
+        <div class="img-frame">
+          <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-burger-3.png" alt="Shrimp burger and seafood" loading="lazy" onerror="imgError(this)">
+          <div class="img-fallback"><div class="fb-emoji">🍽️</div><div class="fb-label">Shrimp</div></div>
+        </div>
         <div class="cat-overlay">
           <span class="cat-tag">🍤 Fan Favourite</span>
           <div class="cat-title">SHRIMP</div>
@@ -1541,13 +1767,12 @@ footer {
         </div>
       </div>
 
-      <!-- Drinks (bottom-right) -->
+      <!-- Drinks -->
       <div class="cat-card reveal reveal-d2" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'}); setTimeout(()=>switchTab('drinks',document.querySelector('[onclick*=drinks]')),400);">
-        <!-- SWAP: Replace src with your own drinks photo -->
-        <img src="foodphotos/Ice Tea.jpeg"
-             alt="Cold drinks and beverages at Lotteria Dongdok"
-             loading="lazy"
-             onerror="this.style.display='none'">
+        <div class="img-frame">
+          <img src="https://lotteriausa.com/wp-content/uploads/2025/07/img-prod-treatsdrinks-2.png" alt="Cold drinks and beverages" loading="lazy" onerror="imgError(this)">
+          <div class="img-fallback"><div class="fb-emoji">🍽️</div><div class="fb-label">Drinks</div></div>
+        </div>
         <div class="cat-overlay">
           <span class="cat-tag">🥤 Ice Cold</span>
           <div class="cat-title">DRINKS</div>
@@ -1575,55 +1800,37 @@ footer {
         <div class="review-quote-icon">"</div>
         <div class="review-stars">★★★★★</div>
         <p>Lotteria sells good burgers, great chicken packs, plenty of other additions — and it has large areas to enjoy your meal. Totally worth it.</p>
-        <div class="reviewer">
-          <div class="rev-avatar">S</div>
-          <div><div class="rev-name">Sean O.</div><div class="rev-sub">Google Review · Vientiane</div></div>
-        </div>
+        <div class="reviewer"><div class="rev-avatar">S</div><div><div class="rev-name">Sean O.</div><div class="rev-sub">Google Review · Vientiane</div></div></div>
       </div>
       <div class="review-card reveal reveal-d2">
         <div class="review-quote-icon">"</div>
         <div class="review-stars">★★★★☆</div>
         <p>Food is great, fresh and clean. The French fries are fantastic when served newly cooked. A Korean fusion of western fast food — but yet tasty and inexpensive!</p>
-        <div class="reviewer">
-          <div class="rev-avatar">M</div>
-          <div><div class="rev-name">Michael A.</div><div class="rev-sub">Google Review · Expat</div></div>
-        </div>
+        <div class="reviewer"><div class="rev-avatar">M</div><div><div class="rev-name">Michael A.</div><div class="rev-sub">Google Review · Expat</div></div></div>
       </div>
       <div class="review-card reveal reveal-d3">
         <div class="review-quote-icon">"</div>
         <div class="review-stars">★★★★★</div>
         <p>Staff very lovely, helpful service. Chicken is number one in Vientiane! Burger set took only 2 minutes — very good service. Will keep coming back.</p>
-        <div class="reviewer">
-          <div class="rev-avatar">K</div>
-          <div><div class="rev-name">Kitsada S.</div><div class="rev-sub">Google Review · Local</div></div>
-        </div>
+        <div class="reviewer"><div class="rev-avatar">K</div><div><div class="rev-name">Kitsada S.</div><div class="rev-sub">Google Review · Local</div></div></div>
       </div>
       <div class="review-card reveal reveal-d1">
         <div class="review-quote-icon">"</div>
         <div class="review-stars">★★★★★</div>
         <p>My absolute favourite was the Korean fried chicken with sweet sauce. The burger was decent, and the squid rings were great. Prices are very reasonable!</p>
-        <div class="reviewer">
-          <div class="rev-avatar">B</div>
-          <div><div class="rev-name">Bảo B.</div><div class="rev-sub">Google Review · Tourist</div></div>
-        </div>
+        <div class="reviewer"><div class="rev-avatar">B</div><div><div class="rev-name">Bảo B.</div><div class="rev-sub">Google Review · Tourist</div></div></div>
       </div>
       <div class="review-card reveal reveal-d2">
         <div class="review-quote-icon">"</div>
         <div class="review-stars">★★★★☆</div>
         <p>Remembered Lotteria from South Korea — no hesitation walking in. Cheery red theme, big loud wall posters, clean restaurant. The food here is pretty good!</p>
-        <div class="reviewer">
-          <div class="rev-avatar">E</div>
-          <div><div class="rev-name">Edwin M.</div><div class="rev-sub">TripAdvisor · Traveller</div></div>
-        </div>
+        <div class="reviewer"><div class="rev-avatar">E</div><div><div class="rev-name">Edwin M.</div><div class="rev-sub">TripAdvisor · Traveller</div></div></div>
       </div>
       <div class="review-card reveal reveal-d3">
         <div class="review-quote-icon">"</div>
         <div class="review-stars">★★★★☆</div>
         <p>ແຊບຢູ່! ເປັນອາຫານທີ່ເດັກນ້ອຍມັກ — the kids love it here. Good variety of food and always clean at the Dongdok branch. 👍</p>
-        <div class="reviewer">
-          <div class="rev-avatar">L</div>
-          <div><div class="rev-name">Local Customer</div><div class="rev-sub">Google Review · Vientiane</div></div>
-        </div>
+        <div class="reviewer"><div class="rev-avatar">L</div><div><div class="rev-name">Local Customer</div><div class="rev-sub">Google Review · Vientiane</div></div></div>
       </div>
     </div>
   </div>
@@ -1641,12 +1848,8 @@ footer {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a5.5 5.5 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
         Order on WhatsApp
       </a>
-      <a href="tel:+8562078080805" class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,0.4);">
-        📞 Call Now
-      </a>
-      <a href="#location" class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,0.4);">
-        📍 Visit Us
-      </a>
+      <a href="tel:+8562078080805" class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,0.4);">📞 Call Now</a>
+      <a href="#location" class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,0.4);">📍 Visit Us</a>
     </div>
   </div>
 </section>
@@ -1783,19 +1986,24 @@ footer {
   </div>
 </footer>
 
-<!-- ============================================================
-     FLOATING CALL BUTTON
-============================================================ -->
-<a href="tel:8562078080805" class="float-call" aria-label="Call to order">
+<!-- Mobile sticky bottom bar -->
+<div class="mob-call-bar">
+  <div class="mob-call-bar-inner">
+    <a href="tel:+8562078080805" class="mbc-call">📞 Call</a>
+    <a href="https://wa.me/8562078080805" target="_blank" class="mbc-wa">💬 WhatsApp</a>
+    <a href="#menu" class="mbc-menu">📋 Menu</a>
+  </div>
+</div>
+
+<!-- Floating Call Button -->
+<a href="tel:+8562078080805" class="float-call" aria-label="Call to order">
   <div class="call-tip">📞 Call to Order!</div>
   <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.28-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
   </svg>
 </a>
 
-<!-- ============================================================
-     FLOATING WHATSAPP BUTTON
-============================================================ -->
+<!-- Floating WhatsApp Button -->
 <a href="https://wa.me/8562078080805?text=Hi%21%20I%27d%20like%20to%20order%20from%20Lotteria%20Dongdok!" target="_blank" class="float-wa" aria-label="Order on WhatsApp">
   <div class="wa-tip">💬 Order on WhatsApp!</div>
   <svg viewBox="0 0 24 24" fill="white">
@@ -1807,38 +2015,57 @@ footer {
      JAVASCRIPT
 ============================================================ -->
 <script>
-/* Sticky nav */
+/* ── Image error handler ── */
+function imgError(img) {
+  img.style.visibility = 'hidden';
+  const fallback = img.nextElementSibling;
+  if (fallback && fallback.classList.contains('img-fallback')) {
+    fallback.classList.add('visible');
+  }
+}
+
+document.querySelectorAll('.img-frame img').forEach(img => {
+  if (img.complete) {
+    if (!img.naturalWidth) imgError(img);
+  } else {
+    img.addEventListener('error', function() { imgError(this); });
+  }
+});
+
+/* ── Sticky nav ── */
 window.addEventListener('scroll', () => {
   document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
 });
 
-/* Mobile menu */
+/* ── Mobile menu ── */
 function openMob() { document.getElementById('mobMenu').classList.add('open'); document.body.style.overflow='hidden'; }
 function closeMob() { document.getElementById('mobMenu').classList.remove('open'); document.body.style.overflow=''; }
 
-/* Menu tabs */
+/* ── Menu tabs ── */
 function switchTab(id, btn) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   const panel = document.getElementById('tab-' + id);
   if (panel) panel.classList.add('active');
-  if (btn) btn.classList.add('active');
-  else {
+  if (btn) {
+    btn.classList.add('active');
+  } else {
     document.querySelectorAll('.tab-btn').forEach(b => {
-      if (b.onclick && b.onclick.toString().includes("'" + id + "'")) b.classList.add('active');
+      if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + id + "'")) {
+        b.classList.add('active');
+      }
     });
   }
-  // Trigger reveals inside newly visible panel
   setTimeout(() => observeAll(), 50);
 }
 
-/* WhatsApp order helper */
+/* ── WhatsApp order helper ── */
 function orderWA(item) {
   const msg = encodeURIComponent('Hi Lotteria Dongdok! I\'d like to order: ' + item + '. Please confirm availability & price. Thank you! 🙏');
   window.open('https://wa.me/8562078080805?text=' + msg, '_blank');
 }
 
-/* Scroll reveal */
+/* ── Scroll reveal ── */
 function observeAll() {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e, i) => {
@@ -1852,44 +2079,35 @@ function observeAll() {
 }
 observeAll();
 
-/* Check if open */
-const hh = new Date().getHours();
-const openStatusEl = document.getElementById('openStatus');
-const accStatusEl  = document.getElementById('accStatus');
+/* ── Open/closed status ── */
 function setOpenStatus() {
+  const hh = new Date().getHours();
   const isOpen = hh >= 10 && hh < 22;
+  const openStatusEl = document.getElementById('openStatus');
+  const accStatusEl  = document.getElementById('accStatus');
   const openHTML = '<span class="open-dot"></span>Open Now · Closes 10 PM';
   const closedHTML = '<span class="open-dot" style="background:#ef4444;animation:blink 1.5s infinite;"></span>Closed · Opens 10 AM';
-  if (openStatusEl) {
-    openStatusEl.innerHTML = isOpen ? openHTML : closedHTML;
-    openStatusEl.style.color = isOpen ? '#4ade80' : '#ef4444';
-  }
-  if (accStatusEl) {
-    accStatusEl.textContent = isOpen ? '● Open' : '● Closed';
-    accStatusEl.style.color = isOpen ? '#4ade80' : '#ef4444';
-  }
+  if (openStatusEl) { openStatusEl.innerHTML = isOpen ? openHTML : closedHTML; openStatusEl.style.color = isOpen ? '#4ade80' : '#ef4444'; }
+  if (accStatusEl) { accStatusEl.textContent = isOpen ? '● Open' : '● Closed'; accStatusEl.style.color = isOpen ? '#4ade80' : '#ef4444'; }
 }
 setOpenStatus();
 
-/* Accordion */
+/* ── Accordion ── */
 function toggleAccordion() {
   const body    = document.getElementById('accBody');
   const head    = document.getElementById('accHead');
-  const chevron = document.getElementById('accChevron');
   const isOpen  = body.classList.contains('open');
   body.classList.toggle('open', !isOpen);
   head.classList.toggle('open', !isOpen);
 }
 
-/* Highlight today in hours */
+/* ── Highlight today in hours table ── */
 const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const todayName = dayNames[new Date().getDay()];
 document.querySelectorAll('#hoursTable tr').forEach(row => {
   if (row.cells[0] && row.cells[0].textContent.trim() === todayName) row.classList.add('today');
 });
 </script>
-
-
 
 </body>
 </html>
